@@ -14,6 +14,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Flight Data Explorer embed: dark band that matches the explorer's own background */
+    .explorer { background:#0b1424; padding:1.5rem 0 2.5rem; }
+    .explorer iframe { display:block; width:100%; height:2400px; border:0; }
+    .explorer .open-full { text-align:center; margin:1rem 0 0; font-size:.85rem; }
+    .explorer .open-full a { color:#55c8ee; }
+  </style>
 </head>
 <body data-page="results">
   <!-- Header and footer are shared by every page. Edit them in js/main.js -->
@@ -25,100 +32,36 @@
         <p class="eyebrow acc">Results</p>
         <div class="bar acc-bg"></div>
         <h1>Results</h1>
-        <p class="lead">What our payload collected, what the data showed, and what we learned from the experience.</p>
+        <p class="lead">Calibrated telemetry from our ASCEND flight. Explore the graphs, switch time windows, and download the data below.</p>
       </div>
     </section>
-    <section class="sec alt tight">
-      <div class="wrap">
-        <div class="card row-card"><i class="dot upcoming"></i>
-          <div><b>Flight Status</b>
-            <p class="muted sm">This page will be updated after our flight on December 5, 2026. Check back after launch day for our full data analysis, graphs, and findings.</p>
-          </div>
-        </div>
-      </div>
+    <section class="explorer">
+      <iframe id="explorer" src="results-explorer.html" title="ASCEND Flight Data Explorer" loading="lazy" allowfullscreen></iframe>
+      <p class="open-full"><a href="results-explorer.html" target="_blank" rel="noopener">Open the Flight Data Explorer in its own tab</a></p>
     </section>
-    <section class="sec">
-      <div class="wrap stack">
-        <div class="two mid alt-row">
-          <div><span class="num">01</span>
-            <h2 class="md">Data Collected</h2>
-            <p class="muted">Add a summary of the data your payload collected here — total data points, flight duration, maximum altitude reached, and any notable observations.</p>
-          </div>
-          <div class="ph">Add your raw data table or data summary here</div>
-        </div>
-        <div class="two mid alt-row flip">
-          <div><span class="num">02</span>
-            <h2 class="md">Temperature vs. Altitude</h2>
-            <p class="muted">Add your temperature profile graph here. Describe what the data shows — did temperature decrease at the expected lapse rate? Did you find the tropopause? Were there any anomalies?</p>
-          </div>
-          <div class="ph">Add your temperature vs. altitude graph here</div>
-        </div>
-        <div class="two mid alt-row">
-          <div><span class="num">03</span>
-            <h2 class="md">Pressure vs. Altitude</h2>
-            <p class="muted">Add your pressure profile graph here. Describe how pressure changed with altitude and how it compared to the ISA model.</p>
-          </div>
-          <div class="ph">Add your pressure vs. altitude graph here</div>
-        </div>
-        <div class="two mid alt-row flip">
-          <div><span class="num">04</span>
-            <h2 class="md">Acceleration During Flight</h2>
-            <p class="muted">After the flight, we plan to review our X- and Y-axis acceleration measurements and explain what they show.</p>
-          </div>
-          <div class="ph">Add your humidity vs. altitude graph here</div>
-        </div>
-        <div class="two mid alt-row">
-          <div><span class="num">05</span>
-            <h2 class="md">Expected vs. Actual Results</h2>
-            <p class="muted">Add your comparison between predicted and actual results here. Where did your data match the ISA model? Where did it differ? What might explain any differences?</p>
-          </div>
-          <div class="ph">Add your comparison chart or overlay graph here</div>
-        </div>
-      </div>
-    </section>
-    <section class="sec navy">
-      <div class="wrap">
-        <p class="eyebrow acc">Reflection</p>
-        <div class="bar acc-bg"></div>
-        <h2 class="white">What We Learned</h2>
-        <p class="lead">From the first idea to flight day, this project gave us the opportunity to experience the engineering process firsthand.</p>
-        <div class="grid3">
-          <div class="card dark">
-            <p class="eyebrow acc">Engineering Challenges</p>
-            <p>Add the engineering challenges your team faced here.</p>
-          </div>
-          <div class="card dark">
-            <p class="eyebrow acc">Problems &amp; Solutions</p>
-            <p>Add the problems you encountered and how you solved them here.</p>
-          </div>
-          <div class="card dark">
-            <p class="eyebrow acc">What Worked</p>
-            <p>Add what worked well in your design and process here.</p>
-          </div>
-          <div class="card dark">
-            <p class="eyebrow acc">What Didn't Work</p>
-            <p>Add what didn't work as expected and what you would change here.</p>
-          </div>
-          <div class="card dark">
-            <p class="eyebrow acc">Teamwork</p>
-            <p>Add reflections on your team experience — communication, collaboration, and what you learned about working as an engineering team.</p>
-          </div>
-          <div class="card dark">
-            <p class="eyebrow acc">Skills Developed</p>
-            <p>Add the engineering and technical skills you developed throughout the project here.</p>
-          </div>
-          <div class="card dark">
-            <p class="eyebrow acc">Future Improvements</p>
-            <p>Add what you would improve or do differently if you built this payload again.</p>
-          </div>
-        </div>
-        <div class="center quote">
-          <div class="bar acc-bg mx"></div>
-          <p class="white italic big3">"From the first idea to flight day, this project gave us the opportunity to experience the engineering process firsthand."</p>
-          <p class="lead sm">— Space Rangers, GCC NASA ASCEND</p>
-        </div>
-      </div>
-    </section>
+    <script>
+      // Keep the frame exactly as tall as the explorer's content (same-origin only).
+      (function () {
+        var f = document.getElementById('explorer');
+        function fit() {
+          try {
+            var d = f.contentDocument;
+            if (!d || !d.body) return;
+            var present = d.body.classList.contains('present');
+            var h = present ? Math.max(500, window.innerHeight - 90) : d.body.offsetHeight;
+            if (h > 200) f.style.height = h + 'px';
+          } catch (e) { /* cross-origin (e.g. file://): keep the default height */ }
+        }
+        f.addEventListener('load', function () {
+          try {
+            new ResizeObserver(fit).observe(f.contentDocument.body);
+            new MutationObserver(fit).observe(f.contentDocument.body, { attributes: true, attributeFilter: ['class'] });
+          } catch (e) {}
+          fit();
+        });
+        window.addEventListener('resize', fit);
+      })();
+    </script>
   </main>
 
   <div id="site-footer"></div>
