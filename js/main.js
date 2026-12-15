@@ -68,3 +68,65 @@
     this.setAttribute('aria-expanded', open);
   };
 })();
+
+// ---- Image lightbox: click a diagram to enlarge it on the page ----
+// Works on any link inside ".diagram". Ctrl/Cmd-click still opens the image in a new tab.
+(function () {
+  var links = document.querySelectorAll('.diagram a');
+  if (!links.length) return;
+
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Enlarged diagram');
+  box.innerHTML = '<button type="button" class="lightbox-close" aria-label="Close">&times;</button><img alt="">';
+  document.body.appendChild(box);
+
+  var big = box.querySelector('img');
+  var closeBtn = box.querySelector('button');
+  var lastLink = null;
+  var hideTimer = null;
+
+  function openBox(link) {
+    var thumb = link.querySelector('img');
+    lastLink = link;
+    clearTimeout(hideTimer);
+    big.src = link.href;
+    big.alt = thumb ? thumb.alt : '';
+    box.hidden = false;
+    box.offsetWidth; // let the browser register the hidden state, so the fade can play
+    box.classList.add('show');
+    document.body.classList.add('lightbox-open');
+    closeBtn.focus();
+  }
+
+  function closeBox() {
+    box.classList.remove('show');
+    document.body.classList.remove('lightbox-open');
+    if (lastLink) lastLink.focus();
+    hideTimer = setTimeout(function () {
+      box.hidden = true;
+      big.removeAttribute('src');
+    }, 250);
+  }
+
+  links.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      openBox(link);
+    });
+  });
+
+  box.addEventListener('click', function (e) {
+    if (e.target !== big) closeBox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!box.classList.contains('show')) return;
+    if (e.key === 'Escape') closeBox();
+    if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+  });
+})();
